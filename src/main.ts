@@ -241,8 +241,8 @@ const FONT: Record<string, string[]> = {
   J: ['..X', '..X', '..X', 'X.X', 'XXX'],
   K: ['X.X', 'X.X', 'XX.', 'X.X', 'X.X'],
   L: ['X..', 'X..', 'X..', 'X..', 'XXX'],
-  M: ['X.X', 'XXX', 'XXX', 'X.X', 'X.X'],
-  N: ['XX.', 'X.X', 'X.X', 'X.X', 'X.X'],
+  M: ['X...X', 'XX.XX', 'X.X.X', 'X...X', 'X...X'],
+  N: ['X..X', 'XX.X', 'X.XX', 'X..X', 'X..X'],
   O: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'],
   P: ['XXX', 'X.X', 'XXX', 'X..', 'X..'],
   Q: ['XXX', 'X.X', 'X.X', 'XXX', '..X'],
@@ -251,7 +251,7 @@ const FONT: Record<string, string[]> = {
   T: ['XXX', '.X.', '.X.', '.X.', '.X.'],
   U: ['X.X', 'X.X', 'X.X', 'X.X', 'XXX'],
   V: ['X.X', 'X.X', 'X.X', 'X.X', '.X.'],
-  W: ['X.X', 'X.X', 'XXX', 'XXX', 'X.X'],
+  W: ['X...X', 'X...X', 'X.X.X', 'XX.XX', 'X...X'],
   X: ['X.X', 'X.X', '.X.', 'X.X', 'X.X'],
   Y: ['X.X', 'X.X', 'XXX', '.X.', '.X.'],
   Z: ['XXX', '..X', '.X.', 'X..', 'XXX'],
@@ -345,7 +345,7 @@ const CONFESSIONS = [
 
 /** Turns a typed name into something the stitch font can knit. */
 function cleanName(raw: string): string {
-  return raw
+  let name = raw
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[łŁ]/g, 'L')
@@ -354,6 +354,9 @@ function cleanName(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 12);
+  // a name has to fit on one line of the chest
+  while (name && textWidth(name) > TEXT_W) name = name.slice(0, -1).trim();
+  return name;
 }
 
 function confess(template: string, name: string): string {
@@ -366,6 +369,7 @@ function confess(template: string, name: string): string {
 
 const EYE = -2;
 const NOSE = -3;
+const SHADOW = -4;
 type Role = number; // index into the sweater's colours; 0 is the base
 
 interface Band {
@@ -413,17 +417,21 @@ function borderBand(n: number): Omit<Band, 'y0'> {
   }
 }
 
+const LINE_H = 7;
+
 function confessionBand(lines: string[], ink: Role): Omit<Band, 'y0'> {
   const px = lines.map(wordPixels);
   const x0 = px.map((p) => Math.round(48 - p[0]!.length / 2));
+  const lit = (x: number, ly: number): boolean => {
+    if (ly < 2) return false;
+    const i = Math.floor((ly - 2) / LINE_H);
+    return px[i]?.[(ly - 2) % LINE_H]?.[x - (x0[i] ?? 0)] === 'X';
+  };
   return {
-    h: lines.length * 6 + 2,
+    h: lines.length * LINE_H + 2,
     name: 'confession',
-    at: (x, ly) => {
-      const i = Math.floor((ly - 2) / 6);
-      const row = (ly - 2) % 6;
-      return ly >= 2 && px[i]?.[row]?.[x - (x0[i] ?? 0)] === 'X' ? ink : 0;
-    },
+    // letters with a one-stitch drop shadow down and to the right, so they read from across the room
+    at: (x, ly) => (lit(x, ly) ? ink : lit(x - 1, ly - 1) || lit(x, ly - 1) ? SHADOW : 0),
   };
 }
 
@@ -520,6 +528,8 @@ function knit(seed: number, name: string): Sweater {
   for (let i = 2; i < n; i++)
     if (Math.abs(luminance(col(i)) - luminance(base)) > Math.abs(luminance(col(ink)) - luminance(base))) ink = i;
   const conf = confessionBand(wrap(confession), ink);
+  const inkIsLight = luminance(col(ink)) > luminance(base);
+  const shadow = inkIsLight ? shadeHex(base, -0.6) : shadeHex(base, 0.5);
 
   // from the hem upwards: border, (motifs, border,) confession, border; what is left at the top is the yoke
   const TOP = BY0 + 10;
@@ -585,6 +595,9 @@ function knit(seed: number, name: string): Sweater {
       if (role === EYE) {
         eyes.push({ x: x + 0.5, y: y + 0.5 });
         role = 0;
+      } else if (role === SHADOW) {
+        row.push(shadow);
+        continue;
       } else if (role === NOSE) {
         noses.push({ x: x + 0.5, y: y + 0.5 });
         role = 1;
