@@ -733,20 +733,12 @@ function slop(s: Sweater): void {
     ['Grandma approval', ri(5, 60)],
     ['Photo-ruining power', clamp(score + ri(-4, 10))],
   ];
-  const price = pick([
-    `$${ri(49, 399)}.99`,
-    `${ri(2, 9)} candy canes + your dignity`,
-    `€${ri(12, 90)},${ri(10, 99)} (vibes not included)`,
-    `${ri(120, 990)} zł or best offer`,
-    'Free with any regret',
-  ]);
   const verdict = (VERDICTS.find(([min]) => score >= min) ?? VERDICTS[4]!)[1];
 
   $('#name').textContent = name;
   $('#blurb').textContent = blurb;
   $('#fabric').textContent = `Fabric: ${pick(FABRIC)}. Colourway: ${s.palette.name}.`;
   $('#care').textContent = `Care: ${pick(CARE)}`;
-  $('#price').textContent = price;
   $('#verdict').textContent = `${verdict} · ${score}/100`;
   const ul = $('#meters');
   ul.innerHTML = '';
@@ -777,7 +769,6 @@ app.innerHTML = `
       <p class="verdict" id="verdict"></p>
       <p class="fine" id="fabric"></p>
       <p class="fine" id="care"></p>
-      <p class="price" id="price"></p>
       <label class="who">Knit it for
         <input id="who" type="text" maxlength="24" placeholder="me" autocomplete="off" spellcheck="false" />
       </label>

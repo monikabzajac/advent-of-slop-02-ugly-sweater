@@ -117,7 +117,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0 0 0.7rem;
+  margin: 0.9rem 0 0.7rem;
   font: 700 0.8rem/1 'Courier New', monospace;
   white-space: nowrap;
 }
@@ -189,12 +189,6 @@ body {
   font: 0.72rem/1.35 'Courier New', monospace;
 }
 
-.price {
-  margin: 0.7rem 0 0.9rem;
-  font: 700 1.25rem/1.2 'Courier New', monospace;
-  text-align: center;
-}
-
 .actions {
   display: flex;
   gap: 0.5rem;
@@ -256,10 +250,6 @@ body {
   .said,
   .who {
     margin-bottom: 0.5rem;
-  }
-
-  .price {
-    margin: 0.4rem 0 0.6rem;
   }
 
   .hint {
