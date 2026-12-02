@@ -230,28 +230,51 @@ const MOTIFS: Motif[] = [
 
 const FONT: Record<string, string[]> = {
   A: ['XXX', 'X.X', 'XXX', 'X.X', 'X.X'],
+  B: ['XX.', 'X.X', 'XX.', 'X.X', 'XX.'],
   C: ['XXX', 'X..', 'X..', 'X..', 'XXX'],
+  D: ['XX.', 'X.X', 'X.X', 'X.X', 'XX.'],
   E: ['XXX', 'X..', 'XX.', 'X..', 'XXX'],
   F: ['XXX', 'X..', 'XX.', 'X..', 'X..'],
   G: ['XXX', 'X..', 'X.X', 'X.X', 'XXX'],
   H: ['X.X', 'X.X', 'XXX', 'X.X', 'X.X'],
   I: ['XXX', '.X.', '.X.', '.X.', 'XXX'],
   J: ['..X', '..X', '..X', 'X.X', 'XXX'],
+  K: ['X.X', 'X.X', 'XX.', 'X.X', 'X.X'],
   L: ['X..', 'X..', 'X..', 'X..', 'XXX'],
   M: ['X.X', 'XXX', 'XXX', 'X.X', 'X.X'],
   N: ['XX.', 'X.X', 'X.X', 'X.X', 'X.X'],
   O: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'],
   P: ['XXX', 'X.X', 'XXX', 'X..', 'X..'],
+  Q: ['XXX', 'X.X', 'X.X', 'XXX', '..X'],
   R: ['XX.', 'X.X', 'XX.', 'X.X', 'X.X'],
   S: ['XXX', 'X..', 'XXX', '..X', 'XXX'],
   T: ['XXX', '.X.', '.X.', '.X.', '.X.'],
   U: ['X.X', 'X.X', 'X.X', 'X.X', 'XXX'],
+  V: ['X.X', 'X.X', 'X.X', 'X.X', '.X.'],
+  W: ['X.X', 'X.X', 'XXX', 'XXX', 'X.X'],
   X: ['X.X', 'X.X', '.X.', 'X.X', 'X.X'],
   Y: ['X.X', 'X.X', 'XXX', '.X.', '.X.'],
+  Z: ['XXX', '..X', '.X.', 'X..', 'XXX'],
+  '0': ['.X.', 'X.X', 'X.X', 'X.X', '.X.'],
+  '1': ['.X.', 'XX.', '.X.', '.X.', 'XXX'],
+  '2': ['XX.', '..X', '.X.', 'X..', 'XXX'],
+  '3': ['XX.', '..X', '.X.', '..X', 'XX.'],
+  '4': ['X.X', 'X.X', 'XXX', '..X', '..X'],
+  '5': ['XXX', 'X..', 'XX.', '..X', 'XX.'],
+  '6': ['.XX', 'X..', 'XXX', 'X.X', 'XXX'],
+  '7': ['XXX', '..X', '.X.', '.X.', '.X.'],
+  '8': ['XXX', 'X.X', 'XXX', 'X.X', 'XXX'],
+  '9': ['XXX', 'X.X', 'XXX', '..X', 'XX.'],
   '!': ['X', 'X', 'X', '.', 'X'],
-  ' ': ['.', '.', '.', '.', '.'],
+  '?': ['XX.', '..X', '.X.', '...', '.X.'],
+  '.': ['.', '.', '.', '.', 'X'],
+  ',': ['.', '.', '.', 'X', 'X'],
+  "'": ['X', 'X', '.', '.', '.'],
+  '"': ['X.X', 'X.X', '...', '...', '...'],
+  '-': ['...', '...', 'XXX', '...', '...'],
+  ':': ['.', 'X', '.', 'X', '.'],
+  ' ': ['..', '..', '..', '..', '..'],
 };
-const WORDS = ['HO HO HO', 'SLOP', 'JOY', 'NOEL', 'MERRY', 'YULE', 'LOL', 'SLAY', 'ITCHY', 'XMAS', 'TOASTY', 'OOPS', 'NO!', 'HELP', 'JINGLE', 'ELF', 'YAY'];
 
 function wordPixels(word: string): string[] {
   const rows = ['', '', '', '', ''];
@@ -260,6 +283,83 @@ function wordPixels(word: string): string[] {
     for (let r = 0; r < 5; r++) rows[r] += (i > 0 ? '.' : '') + g[r]!;
   });
   return rows;
+}
+
+const textWidth = (t: string): number => wordPixels(t)[0]!.length;
+const TEXT_W = BX1 - BX0 - 3;
+
+/** Breaks a sentence into lines that fit across the chest. */
+function wrap(text: string): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ').filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && textWidth(next) > TEXT_W) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// "@" is whoever wears it; {a|b} is the verb for "I" and for a name
+const CONFESSIONS = [
+  '@ {REPLY|REPLIES} ALL. ON PURPOSE.',
+  '@ ONCE SAID "YOU TOO" TO A WAITER',
+  '@ {MICROWAVE|MICROWAVES} FISH AT THE OFFICE',
+  '@ {HAVE|HAS} 4812 UNREAD EMAILS',
+  '@ {TALK|TALKS} TO THE ROOMBA',
+  '@ CLAPPED WHEN THE PLANE LANDED',
+  '@ ATE THE LAST COOKIE AND BLAMED THE DOG',
+  '@ FAKED A BAD SIGNAL ON ZOOM',
+  '@ RE-GIFTED THIS SWEATER',
+  '@ LET AN AI WRITE THE XMAS CARDS',
+  '@ ASKED AN AI HOW TO BOIL AN EGG',
+  '@ {CRY|CRIES} AT CAR ADS',
+  '@ PRETENDED TO KNOW THIS SONG',
+  '@ WAVED BACK AT SOMEONE WHO WAVED AT SOMEONE ELSE',
+  '@ STILL {USE|USES} INTERNET EXPLORER',
+  '@ WATCHED THE NEXT EPISODE WITHOUT YOU',
+  '@ ATE CEREAL FOR DINNER. 4 DAYS IN A ROW.',
+  '@ SNIFFED THE MILK AND DRANK IT ANYWAY',
+  '@ SAID "YOU TOO" TO HAPPY BIRTHDAY',
+  '@ NEVER RETURNED YOUR TUPPERWARE',
+  '@ {SKIP|SKIPS} LEG DAY. EVERY DAY.',
+  '@ FELL ASLEEP ON A CALL WITH THE CAMERA ON',
+  '@ {SAY|SAYS} "PER MY LAST EMAIL"',
+  '@ {STEAL|STEALS} PENS FROM WORK',
+  '@ {DOUBLE-DIP|DOUBLE-DIPS} THE CHIPS',
+  '@ TYPED "OMW" FROM BED',
+  '@ {LIKE|LIKES} THIS SWEATER. SINCERELY.',
+  '@ SET 9 ALARMS AND SLEPT THROUGH ALL OF THEM',
+  '@ {LICK|LICKS} THE YOGURT LID',
+  '@ {OPEN|OPENS} THE FRIDGE EVERY 10 MINUTES',
+  '@ LAUGHED AT A JOKE. DID NOT GET IT.',
+  '@ ONCE SENT "LOVE YOU" TO THE BOSS',
+  '@ HID IN THE CAR TO AVOID A NEIGHBOUR',
+  '@ {GOOGLE|GOOGLES} HOW TO SPELL "NECESSARY"',
+  '@ {SAY|SAYS} "LET\'S CIRCLE BACK" FOR FUN',
+  '@ {SMELL|SMELLS} SOCKS TO SEE IF THEY ARE CLEAN',
+];
+
+/** Turns a typed name into something the stitch font can knit. */
+function cleanName(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[łŁ]/g, 'L')
+    .toUpperCase()
+    .replace(/[^A-Z0-9 '\-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 12);
+}
+
+function confess(template: string, name: string): string {
+  return template
+    .replace('@', name || 'I')
+    .replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, mine: string, theirs: string) => (name ? theirs : mine));
 }
 
 // ---------- patterns ----------
@@ -313,15 +413,22 @@ function borderBand(n: number): Omit<Band, 'y0'> {
   }
 }
 
-function featureBand(n: number, usedText: { v: boolean }): Omit<Band, 'y0'> {
+function confessionBand(lines: string[], ink: Role): Omit<Band, 'y0'> {
+  const px = lines.map(wordPixels);
+  const x0 = px.map((p) => Math.round(48 - p[0]!.length / 2));
+  return {
+    h: lines.length * 6 + 2,
+    name: 'confession',
+    at: (x, ly) => {
+      const i = Math.floor((ly - 2) / 6);
+      const row = (ly - 2) % 6;
+      return ly >= 2 && px[i]?.[row]?.[x - (x0[i] ?? 0)] === 'X' ? ink : 0;
+    },
+  };
+}
+
+function featureBand(n: number): Omit<Band, 'y0'> {
   const r = roles(n);
-  if (!usedText.v && chance(0.4)) {
-    usedText.v = true;
-    const word = pick(WORDS);
-    const px = wordPixels(word);
-    const x0 = Math.round(48 - px[0]!.length / 2);
-    return { h: 7, name: `text:${word}`, at: (x, ly) => (px[ly - 1]?.[x - x0] === 'X' ? r.fg : 0) };
-  }
   if (chance(0.2)) {
     return {
       h: 9,
@@ -378,6 +485,10 @@ interface Lights {
 
 interface Sweater {
   seed: number;
+  name: string;
+  confession: string;
+  textTop: number;
+  textBottom: number;
   palette: { name: string; colors: string[] };
   colors: string[];
   cells: (string | null)[][];
@@ -388,7 +499,12 @@ interface Sweater {
   features: string[];
 }
 
-function knit(seed: number): Sweater {
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function knit(seed: number, name: string): Sweater {
   rng = mulberry32(seed);
   const palette = pick(PALETTES);
   const colors = [...palette.colors];
@@ -398,18 +514,33 @@ function knit(seed: number): Sweater {
   const n = colors.length;
   const col = (role: Role): string => colors[role] ?? base;
 
-  // body bands from the hem upwards, border and feature by turns; what is left at the top is the yoke
+  // the confession goes across the chest in whichever colour stands out most from the base
+  const confession = confess(pick(CONFESSIONS), name);
+  let ink: Role = 1;
+  for (let i = 2; i < n; i++)
+    if (Math.abs(luminance(col(i)) - luminance(base)) > Math.abs(luminance(col(ink)) - luminance(base))) ink = i;
+  const conf = confessionBand(wrap(confession), ink);
+
+  // from the hem upwards: border, (motifs, border,) confession, border; what is left at the top is the yoke
+  const TOP = BY0 + 10;
   const bands: Band[] = [];
-  const usedText = { v: false };
   let cursor = GH - HEM;
-  let feature = false;
-  for (;;) {
-    const b = feature ? featureBand(n, usedText) : borderBand(n);
-    if (cursor - b.h < BY0 + 11) break;
+  const put = (b: Omit<Band, 'y0'>): void => {
     cursor -= b.h;
     bands.push({ ...b, y0: cursor });
-    feature = !feature;
+  };
+  const above = borderBand(n);
+  put(borderBand(n));
+  const motif = featureBand(n);
+  const spacer = borderBand(n);
+  if (cursor - motif.h - spacer.h - conf.h - above.h - 4 >= TOP) {
+    put(motif);
+    put(spacer);
   }
+  put(conf);
+  const textTop = cursor;
+  const textBottom = cursor + conf.h;
+  if (cursor - above.h >= TOP) put(above);
   const yokeBottom = cursor;
   const yokeRole = ri(1, n - 1);
   const yokeStyle = pick(['flakes', 'flakes', 'solid', 'speckle']);
@@ -468,18 +599,18 @@ function knit(seed: number): Sweater {
   const lights: Lights[] = [];
   const stickers: Sticker[] = [];
   const bulbColors = shuffle(['#ff3b3b', '#ffd23f', '#3bff7a', '#3bc8ff', '#ff5ce1', '#ff9a3b']).slice(0, ri(3, 5));
+  // lights hang in the yoke, or along the hem when the yoke is too small, never across the words
   if (chance(0.7)) {
-    const strands = chance(0.35) ? 2 : 1;
-    for (let i = 0; i < strands; i++) {
-      lights.push({
-        x0: BX0 + 1,
-        x1: BX1 - 1,
-        y: ri(17, 26) + i * 26,
-        sag: ri(4, 9),
-        mode: pick(['chase', 'twinkle', 'flash'] as const),
-        colors: bulbColors,
-      });
-    }
+    const room = yokeBottom - (BY0 + NECK_D + 3);
+    const inYoke = room >= 4;
+    lights.push({
+      x0: BX0 + 1,
+      x1: BX1 - 1,
+      y: inYoke ? BY0 + NECK_D + 2 : textBottom,
+      sag: inYoke ? Math.min(8, room - 1) : Math.max(2, Math.min(6, GH - HEM - textBottom - 2)),
+      mode: pick(['chase', 'twinkle', 'flash'] as const),
+      colors: bulbColors,
+    });
     features.push('lights');
   }
   if (eyes.length && chance(0.8)) {
@@ -506,24 +637,25 @@ function knit(seed: number): Sweater {
     for (let i = 0; i < 26; i++) {
       const x = BX0 + 1 + rnd() * (BX1 - BX0 - 2);
       const y = BY0 + 12 + rnd() * (GH - BY0 - 20);
+      if (y > textTop && y < textBottom) continue;
       stickers.push({ type: 'sequin', x, y, r: 0.5, hue: rnd() * 360, born: -9 });
     }
     features.push('sequins');
   }
-  if (!noses.length && chance(0.35)) {
+  if (!noses.length && yokeBottom - BY0 - NECK_D >= 9 && chance(0.35)) {
     stickers.push({ type: 'pompom', x: 48, y: (BY0 + NECK_D + yokeBottom) / 2 + 2, r: 3.2, color: pick(colors.slice(1)), born: -9 });
     features.push('big pompom');
   }
   const tinsel = chance(0.5) ? pick(['#e8c547', '#d9dde3', '#ff5ce1', '#57e0ff']) : null;
   if (tinsel) features.push('tinsel');
 
-  return { seed, palette, colors, cells, bands, lights, tinsel, stickers, features };
+  return { seed, name, confession, textTop, textBottom, palette, colors, cells, bands, lights, tinsel, stickers, features };
 }
 
 // ---------- slop copy ----------
 
 const ADJ = ['Jolly', 'Festive', 'Unhinged', 'Cozy', 'Itchy', 'Aggressively Merry', 'Mandatory', 'Radiant', 'Questionable', 'Thermal', 'Emotional', 'Seasonal', 'Load-Bearing', 'Legally Distinct'];
-const NOUN = ['Pullover', 'Situation', 'Knitwear Event', 'Jumper', 'Holiday Incident', 'Yule Garment', 'Family Photo Hazard', 'Cardigan Adjacent', 'Textile Experience', 'Wearable Apology'];
+const NOUN = ['Confession', 'Confession', 'Admission', 'Pullover', 'Situation', 'Knitwear Event', 'Jumper', 'Holiday Incident', 'Yule Garment', 'Family Photo Hazard', 'Cardigan Adjacent', 'Textile Experience', 'Wearable Apology'];
 const LINES = [
   'Hand-knitted by an algorithm that has never once felt cold.',
   'Each stitch lovingly hallucinated.',
@@ -537,6 +669,12 @@ const LINES = [
   'Elevate your holiday narrative with bold, empowering acrylic.',
   'In today’s fast-paced world, warmth matters.',
   'The reindeer are fine. Do not ask about the reindeer.',
+  'Our model read the group chat so you do not have to.',
+  'Say the quiet part in bold, festive acrylic.',
+  'Some secrets are best kept. This is not one of them.',
+  'Trained on 40 years of office parties.',
+  'Guaranteed to start a conversation you cannot end.',
+  'Knitted from 100% verified gossip.',
 ];
 const FABRIC = [
   '62% acrylic, 30% polyester, 8% unexplained glitter',
@@ -553,6 +691,7 @@ const CARE = [
 ];
 const VERDICTS: [number, string][] = [
   [92, 'Certified hideous'],
+  [86, 'Do not wear to the work party'],
   [80, 'Grounds for disinheritance'],
   [65, 'Office party champion'],
   [45, 'Mildly upsetting'],
@@ -569,15 +708,16 @@ function slop(s: Sweater): void {
   rng = mulberry32(s.seed ^ 0x9e3779b9);
   const name = `The ${pick(ADJ)} ${pick(NOUN)}`;
   const blurb = shuffle([...LINES]).slice(0, 3).join(' ');
-  const motifs = s.bands.filter((b) => b.name.startsWith('motif') || b.name.startsWith('text')).length;
+  const motifs = s.bands.filter((b) => b.name.startsWith('motif') || b.name === 'confession').length;
   const chaos = s.palette.name.startsWith('Rave') ? 18 : 0;
   const score = Math.min(100, Math.round(26 + motifs * 7 + chaos + s.features.length * 9 + rnd() * 10));
   const clamp = (v: number): number => Math.max(3, Math.min(100, v));
   const meters: [string, number][] = [
     ['Tackiness', clamp(score + ri(-8, 6))],
     ['Itchiness', ri(40, 99)],
-    ['Static charge', clamp(20 + s.features.length * 15 + ri(0, 20))],
-    ['Grandma approval', ri(55, 100)],
+    ['Shame', ri(70, 100)],
+    ['HR involvement risk', ri(35, 99)],
+    ['Grandma approval', ri(5, 60)],
     ['Photo-ruining power', clamp(score + ri(-4, 10))],
   ];
   const price = pick([
@@ -605,6 +745,7 @@ function slop(s: Sweater): void {
     bar.style.width = instant ? `${v}%` : '0%';
     if (!instant) setTimeout(() => (bar.style.width = `${v}%`), 60);
   }
+  $('#said').textContent = `“${s.confession}”`;
   document.title = `${name} · SlopKnit`;
 }
 
@@ -612,22 +753,26 @@ function slop(s: Sweater): void {
 
 const app = $('#app');
 app.innerHTML = `
-  <div class="stage"><canvas aria-label="An ugly sweater on a hanger. Click it to add decorations."></canvas></div>
+  <div class="stage"><canvas aria-label="An ugly sweater on a hanger with an embarrassing confession knitted on it. Click it to add decorations."></canvas></div>
   <div class="tag-wrap">
     <aside class="tag">
-      <p class="brand">SlopKnit™ · Holiday 2026</p>
+      <p class="brand">SlopKnit™ · Confession Collection</p>
       <h1 id="name"></h1>
+      <p class="said" id="said"></p>
       <p class="blurb" id="blurb"></p>
       <ul class="meters" id="meters"></ul>
       <p class="verdict" id="verdict"></p>
       <p class="fine" id="fabric"></p>
       <p class="fine" id="care"></p>
       <p class="price" id="price"></p>
+      <label class="who">Knit it for
+        <input id="who" type="text" maxlength="24" placeholder="me" autocomplete="off" spellcheck="false" />
+      </label>
       <div class="actions">
         <button id="again" type="button">Knit another</button>
         <button id="save" class="alt" type="button">Save picture</button>
       </div>
-      <p class="hint">Click the sweater to add more festive damage. Space knits a new one.</p>
+      <p class="hint">Type a coworker's name to knit their secret. Click the sweater to add more festive damage. Space knits a new confession.</p>
     </aside>
   </div>`;
 
@@ -741,13 +886,15 @@ function layout(): void {
   }
 }
 
+let wearer = '';
+
 function newSweater(seed: number): void {
-  sw = knit(seed);
+  sw = knit(seed, wearer);
   slop(sw);
   resetKnitCanvas();
   knitRow = 0;
   knitStart = performance.now() - (instant ? KNIT_MS * 2 : 0);
-  history.replaceState(null, '', `#sweater=${seed}`);
+  history.replaceState(null, '', `#sweater=${seed}${wearer ? `&for=${encodeURIComponent(wearer)}` : ''}`);
   swayKick = 1;
 }
 
@@ -1187,7 +1334,7 @@ canvas.addEventListener('pointerdown', (e) => {
 const randomSeed = (): number => 1 + Math.floor(Math.random() * 999_999_999);
 $('#again').addEventListener('click', () => newSweater(randomSeed()));
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
+  if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLInputElement)) {
     e.preventDefault();
     newSweater(randomSeed());
   }
@@ -1202,7 +1349,22 @@ $('#save').addEventListener('click', () => {
 
 new ResizeObserver(() => layout()).observe(canvas);
 
-const fromHash = Number(new URLSearchParams(location.hash.slice(1)).get('sweater'));
+const who = document.querySelector<HTMLInputElement>('#who')!;
+let typing = 0;
+who.addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = window.setTimeout(() => {
+    const next = cleanName(who.value);
+    if (next === wearer || !sw) return;
+    wearer = next;
+    newSweater(sw.seed);
+  }, 450);
+});
+
+const params = new URLSearchParams(location.hash.slice(1));
+const fromHash = Number(params.get('sweater'));
+wearer = cleanName(params.get('for') ?? '');
+who.value = wearer;
 layout();
 newSweater(Number.isInteger(fromHash) && fromHash > 0 ? fromHash : randomSeed());
 requestAnimationFrame(frame);
